@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alien Chess Hub</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #ffffff;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 320px;           /* Smaller overall width */
+      text-align: center;
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    .title {
+      font-size: 20px;
+      font-weight: bold;
+      color: #1e3a8a;
+      margin: 0 0 8px 0;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: #666;
+      margin-bottom: 20px;
+    }
+
+    .progress-container {
+      margin: 20px 0;
+    }
+
+    .progress-bar-bg {
+      height: 28px;
+      background: #ffffff;        /* White background */
+      border: 2px solid #e5e7eb;
+      border-radius: 9999px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: #2563eb;        /* Blue progress line */
+      width: 0%;
+      transition: width 1.5s ease;
+      border-radius: 9999px;
+    }
+
+    .members-count {
+      font-size: 32px;
+      font-weight: bold;
+      color: #1e3a8a;
+      margin: 15px 0 4px;
+    }
+
+    .goal {
+      font-size: 15px;
+      color: #555;
+    }
+
+    .percentage {
+      font-size: 22px;
+      font-weight: bold;
+      color: #2563eb;
+      margin-top: 10px;
+    }
+
+    .alien {
+      font-size: 26px;
+      margin-bottom: 5px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="alien">👽</div>
+    <h1 class="title">Alien Chess Hub</h1>
+    <p class="subtitle">Member Progress</p>
+
+    <div class="progress-container">
+      <div class="progress-bar-bg">
+        <div id="progressBar" class="progress-bar"></div>
+      </div>
+    </div>
+
+    <div id="membersCount" class="members-count">0</div>
+    <div class="goal">Current • Goal: <strong>1000</strong></div>
+
+    <div id="percentage" class="percentage">0%</div>
+  </div>
+
+  <script>
+    // Replace with your actual Chess.com club ID
+    const clubUrlId = "alien-chess-hub";   // ← CHANGE THIS TO YOUR REAL CLUB ID
+
+    const apiUrl = `https://api.chess.com/pub/club/${clubUrlId}`;
+
+    async function fetchMemberCount() {
+      try {
+        const response = await fetch(apiUrl);
+        
+        if (!response.ok) throw new Error("Club not found");
+
+        const data = await response.json();
+        const currentMembers = data.members_count || 0;
+        const goal = 1000;
+        const progress = Math.min((currentMembers / goal) * 100, 100);
+
+        document.getElementById('membersCount').textContent = currentMembers.toLocaleString();
+        document.getElementById('progressBar').style.width = `${progress}%`;
+        document.getElementById('percentage').textContent = `${Math.round(progress)}%`;
+
+      } catch (error) {
+        document.getElementById('membersCount').textContent = "Error";
+        document.getElementById('percentage').textContent = "Failed to load";
+      }
+    }
+
+    fetchMemberCount();
+    setInterval(fetchMemberCount, 300000); // Refresh every 5 minutes
+  </script>
+
+</body>
+</html>
